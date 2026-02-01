@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>VemPassearJampa — Passeios em João Pessoa</title>
+  <link rel="stylesheet" href="assets/styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <div class="logo"></div>
+        <div>
+          <strong>VemPassearJampa</strong>
+          <small>Passeios em João Pessoa • PB</small>
+        </div>
+      </a>
+
+      <nav class="menu">
+        <a class="link" href="index.html">Home</a>
+        <a class="link" href="passeios.html">Passeios</a>
+        <a class="link" href="parceiros.html">Parceiros</a>
+        <a class="link" href="contato.html">Contato</a>
+        <a class="link" href="carrinho.html">Carrinho <span class="badge" data-cart-count style="display:none;margin-left:6px">0</span></a>
+        <a class="btn primary" href="https://wa.me/5599999999999?text=Ol%C3%A1%21%20Quero%20informações%20sobre%20passeios%20em%20Jo%C3%A3o%20Pessoa." target="_blank" rel="noopener">💬 WhatsApp</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="heroGrid">
+        <div>
+          <span class="badge">🌊 Experiências reais • atendimento rápido</span>
+          <h1 class="h1">Viva os melhores passeios em João Pessoa</h1>
+          <p class="sub">
+            Roteiros escolhidos a dedo, com conforto e segurança. Veja os passeios em destaque e fale com a gente pra montar seu dia perfeito.
+          </p>
+          <div class="row">
+            <a class="btn primary" href="passeios.html">📍 Ver passeios</a>
+            <a class="btn ghost" href="carrinho.html">🛒 Ver carrinho</a>
+            <a class="btn ghost" href="parceiros.html">🤝 Nossos parceiros</a>
+          </div>
+
+          <div class="live">
+            <div class="liveTop">
+              <div>⏱️ Agora: <span id="vwj-time">--:--</span></div>
+              <small>Progresso do dia</small>
+            </div>
+            <div class="progress"><div id="vwj-progress"></div></div>
+          </div>
+        </div>
+
+        <div class="sideCards">
+          <div class="mini">
+            <b>📸 360° nos passeios</b>
+            <span>Em passeios selecionados, você vê a experiência antes de reservar.</span>
+          </div>
+          <div class="mini">
+            <b>🛟 Suporte e segurança</b>
+            <span>Orientação clara: horários, ponto de encontro e o que levar.</span>
+          </div>
+          <div class="mini">
+            <b>🚗 Privativo ou em grupo</b>
+            <span>Opções para casal, família, amigos e roteiros personalizados.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="head">
+        <div>
+          <h2>Passeios em destaque</h2>
+          <p>Cards clicáveis + adicionar ao carrinho. Depois você troca os conteúdos e fotos.</p>
+        </div>
+        <a class="btn ghost" href="contato.html">📲 Pedir roteiro</a>
+      </div>
+
+      <div id="homeTrips" class="grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="panel">
+        <div class="badge">✨ Diferencial</div>
+        <h2 style="margin:12px 0 6px 0">Roteiro inteligente (sem estresse)</h2>
+        <p style="margin:0; color:rgba(255,255,255,.72); line-height:1.6">
+          Você fala sua data e perfil (família/casal/aventura). A gente sugere o melhor horário e organiza a logística.
+        </p>
+        <div class="row" style="margin-top:14px">
+          <a class="btn primary" href="https://wa.me/5599999999999?text=Quero%20um%20roteiro%20personalizado%20em%20Jo%C3%A3o%20Pessoa." target="_blank" rel="noopener">💬 Montar roteiro</a>
+          <a class="btn ghost" href="passeios.html">Ver catálogo</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footerGrid">
+        <div>
+          <b style="color:rgba(255,255,255,.9)">VemPassearJampa</b>
+          <div style="margin-top:8px; line-height:1.6">
+            Passeios em João Pessoa e região.<br/>
+            Atendimento via WhatsApp.
+          </div>
+          <div class="smallRow">
+            <span class="badge">Pix</span>
+            <span class="badge">Cartão</span>
+            <span class="badge">Voucher digital</span>
+          </div>
+        </div>
+
+        <div>
+          <b style="color:rgba(255,255,255,.9)">Links</b>
+          <div style="margin-top:10px; display:grid; gap:8px">
+            <a href="passeios.html">Passeios</a>
+            <a href="parceiros.html">Parceiros</a>
+            <a href="contato.html">Contato</a>
+            <a href="carrinho.html">Carrinho</a>
+          </div>
+        </div>
+
+        <div>
+          <b style="color:rgba(255,255,255,.9)">Legal</b>
+          <div style="margin-top:10px; display:grid; gap:8px">
+            <a href="#">Política de Privacidade</a>
+            <a href="#">Termos</a>
+            <span style="color:rgba(255,255,255,.65)">CNPJ: (colocar)</span>
+          </div>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div>© <span id="year"></span> VemPassearJampa • João Pessoa - PB</div>
+    </footer>
+  </main>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Passeios — VemPassearJampa</title>
+  <link rel="stylesheet" href="assets/styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html"><div class="logo"></div><div><strong>VemPassearJampa</strong><small>Passeios em João Pessoa • PB</small></div></a>
+      <nav class="menu">
+        <a class="link" href="index.html">Home</a>
+        <a class="link" href="passeios.html">Passeios</a>
+        <a class="link" href="parceiros.html">Parceiros</a>
+        <a class="link" href="contato.html">Contato</a>
+        <a class="link" href="carrinho.html">Carrinho <span class="badge" data-cart-count style="display:none;margin-left:6px">0</span></a>
+        <a class="btn primary" href="https://wa.me/5599999999999?text=Ol%C3%A1%21%20Quero%20informações%20sobre%20passeios%20em%20Jo%C3%A3o%20Pessoa." target="_blank" rel="noopener">💬 WhatsApp</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="head">
+        <div>
+          <h2>Catálogo de passeios</h2>
+          <p>Filtre por tipo e clique para ver o detalhe. Você pode substituir por WP Travel Engine depois.</p>
+        </div>
+        <a class="btn ghost" href="carrinho.html">🛒 Abrir carrinho</a>
+      </div>
+
+      <div class="filters">
+        <button class="chip active" data-filter="Todos" type="button">Todos</button>
+        <button class="chip" data-filter="Náuticos" type="button">Náuticos</button>
+        <button class="chip" data-filter="Terrestres" type="button">Terrestres</button>
+      </div>
+
+      <div class="section">
+        <div id="tripsList" class="grid" data-trips-list="tripsList"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>© <span id="year"></span> VemPassearJampa</div>
+    </footer>
+  </main>
+
+  <script>document.getElementById("year").textContent=new Date().getFullYear()</script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

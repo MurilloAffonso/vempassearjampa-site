@@ -1,0 +1,413 @@
+/* VemPassearJampa - app.js (cart + pages) */
+
+const WHATSAPP = "5599999999999"; // <- troque aqui (DDD+numero)
+const CURRENCY = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+const DB = {
+  trips: [
+    {
+      id: "seixas-360",
+      name: "Piscinas Naturais do Seixas",
+      cat: "Náuticos",
+      badge: "🌊 Piscinas naturais",
+      price: 79.90,
+      duration: "3h",
+      next: "Próxima saída: sob consulta",
+      img: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1600&q=80",
+      excerpt: "Águas claras, passeio leve e perfeito pra fotos. Ideal pra família.",
+      details: [
+        "Encontro: Praia do Seixas (combinar no WhatsApp)",
+        "O que levar: roupa de banho, protetor, toalha",
+        "Nível: leve",
+      ],
+      has360: true,
+      iframe360: "" // cole aqui depois (Kuula/Momento360)
+    },
+    {
+      id: "litoral-sul",
+      name: "Rota Litoral Sul (Mirantes + Praias)",
+      cat: "Terrestres",
+      badge: "🚙 Buggy / Carro",
+      price: 149.90,
+      duration: "6–7h",
+      next: "Próxima saída: diária",
+      img: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1600&q=80",
+      excerpt: "Um dia completo com paradas estratégicas e visual absurdo.",
+      details: [
+        "Paradas: mirantes + praias + pontos instagramáveis",
+        "Inclui: transporte (ver opções no WhatsApp)",
+        "Nível: moderado",
+      ],
+      has360: false,
+      iframe360: ""
+    },
+    {
+      id: "por-do-sol",
+      name: "Pôr do Sol + Passeio de Barco",
+      cat: "Náuticos",
+      badge: "⛵ Barco",
+      price: 99.90,
+      duration: "2–3h",
+      next: "Próxima saída: final da tarde",
+      img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80",
+      excerpt: "Clima perfeito pra casal e amigos. Fotos lindas no fim da tarde.",
+      details: [
+        "Melhor horário: 16h–18h",
+        "Inclui: passeio + orientação",
+        "Nível: leve",
+      ],
+      has360: false,
+      iframe360: ""
+    }
+  ],
+  partners: [
+    { name: "Parceiro Náutico 1", type: "Lancha / Barco", region: "João Pessoa", insta: "#", note: "Especialista em passeios ao pôr do sol." },
+    { name: "Parceiro Buggy 1", type: "Buggy / 4x4", region: "Litoral Sul", insta: "#", note: "Rotas com mirantes e paradas estratégicas." },
+    { name: "Parceiro Transfer 1", type: "Transfer / Van", region: "Aeroporto / Hotéis", insta: "#", note: "Pontualidade e conforto." },
+  ]
+};
+
+/* --- Cart (LocalStorage) --- */
+const cartKey = "vwj_cart_v1";
+function getCart(){
+  try { return JSON.parse(localStorage.getItem(cartKey) || "[]"); }
+  catch { return []; }
+}
+function setCart(items){
+  localStorage.setItem(cartKey, JSON.stringify(items));
+  updateCartBadge();
+}
+function addToCart(tripId, qty=1){
+  const items = getCart();
+  const found = items.find(i => i.id === tripId);
+  if(found) found.qty += qty;
+  else items.push({ id: tripId, qty });
+  setCart(items);
+}
+function removeFromCart(tripId){
+  setCart(getCart().filter(i => i.id !== tripId));
+}
+function updateQty(tripId, qty){
+  const items = getCart();
+  const found = items.find(i => i.id === tripId);
+  if(!found) return;
+  found.qty = Math.max(1, Math.min(99, Number(qty)||1));
+  setCart(items);
+}
+function cartCount(){
+  return getCart().reduce((sum, i) => sum + (i.qty||0), 0);
+}
+function updateCartBadge(){
+  const el = document.querySelector("[data-cart-count]");
+  if(!el) return;
+  const n = cartCount();
+  el.textContent = n;
+  el.style.display = n > 0 ? "inline-flex" : "none";
+}
+
+/* --- Helpers --- */
+function qs(name){
+  const p = new URLSearchParams(location.search);
+  return p.get(name);
+}
+function tripById(id){ return DB.trips.find(t => t.id === id); }
+function waLink(text){
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+}
+
+/* --- Renderers per page --- */
+function mountActiveMenu(){
+  const path = location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll(".link").forEach(a=>{
+    if(a.getAttribute("href") === path) a.classList.add("active");
+  });
+}
+
+function mountClock(){
+  const timeEl = document.getElementById("vwj-time");
+  const bar = document.getElementById("vwj-progress");
+  if(!timeEl || !bar) return;
+
+  const pad = (n)=> (n<10?"0":"")+n;
+  const tick = ()=>{
+    const now = new Date();
+    timeEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const mins = now.getHours()*60 + now.getMinutes();
+    const pct = Math.max(0, Math.min(100, (mins/1440)*100));
+    bar.style.width = pct.toFixed(2) + "%";
+  };
+  tick();
+  setInterval(tick, 1000*20);
+}
+
+function renderTripCards(containerId, filterCat=null){
+  const root = document.getElementById(containerId);
+  if(!root) return;
+
+  const trips = filterCat && filterCat !== "Todos"
+    ? DB.trips.filter(t=>t.cat===filterCat)
+    : DB.trips;
+
+  root.innerHTML = trips.map(t=>`
+    <article class="card" data-cat="${t.cat}">
+      <a href="passeio.html?id=${encodeURIComponent(t.id)}" style="text-decoration:none">
+        <div class="img" style="background-image:url('${t.img}')">
+          <span class="tag">${t.badge}${t.has360 ? " • 🌐 360°" : ""}</span>
+        </div>
+      </a>
+      <div class="body">
+        <h3>${t.name}</h3>
+        <p>${t.excerpt}</p>
+        <div class="meta">
+          <div class="price">
+            <small>${t.next} • ${t.duration}</small>
+            <strong>${CURRENCY(t.price)}</strong>
+          </div>
+          <div class="controls">
+            <a class="btn ghost" href="${waLink(`Quero infos do passeio: ${t.name}`)}" target="_blank" rel="noopener">💬</a>
+            <button class="btn primary" data-add="${t.id}" type="button">Adicionar</button>
+          </div>
+        </div>
+      </div>
+    </article>
+  `).join("");
+
+  root.querySelectorAll("[data-add]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      addToCart(btn.getAttribute("data-add"), 1);
+      btn.textContent = "Adicionado ✓";
+      setTimeout(()=> btn.textContent = "Adicionar", 900);
+    });
+  });
+}
+
+function mountFilters(){
+  const chips = document.querySelectorAll("[data-filter]");
+  const listId = document.querySelector("[data-trips-list]")?.getAttribute("data-trips-list");
+  if(!chips.length || !listId) return;
+
+  chips.forEach(c=>{
+    c.addEventListener("click", ()=>{
+      chips.forEach(x=>x.classList.remove("active"));
+      c.classList.add("active");
+      renderTripCards(listId, c.getAttribute("data-filter"));
+    });
+  });
+}
+
+function renderTripDetail(){
+  const wrap = document.getElementById("tripDetail");
+  if(!wrap) return;
+
+  const id = qs("id") || DB.trips[0].id;
+  const t = tripById(id);
+  if(!t){
+    wrap.innerHTML = `<div class="panel">Passeio não encontrado.</div>`;
+    return;
+  }
+
+  const details = t.details.map(x=>`<li style="margin:6px 0; color:rgba(255,255,255,.78)">${x}</li>`).join("");
+  const iframe360 = t.iframe360
+    ? `<div class="panel" style="margin-top:14px">
+         <div class="badge">🌐 Visualização 360°</div>
+         <div style="margin-top:10px">${t.iframe360}</div>
+       </div>`
+    : `<div class="panel" style="margin-top:14px">
+         <div class="badge">🌐 360° (opcional)</div>
+         <div style="margin-top:10px; color:rgba(255,255,255,.72); font-size:13px; line-height:1.5">
+           Quando você tiver o 360 (Kuula/Momento360), cole o iframe no <b>assets/app.js</b> no campo <b>iframe360</b> deste passeio.
+         </div>
+       </div>`;
+
+  wrap.innerHTML = `
+    <div class="twoCol">
+      <div>
+        <div class="card">
+          <div class="img" style="background-image:url('${t.img}'); height:280px">
+            <span class="tag">${t.badge}${t.has360 ? " • 🌐 360°" : ""}</span>
+          </div>
+          <div class="body">
+            <h2 style="margin:0 0 6px 0; letter-spacing:-.3px">${t.name}</h2>
+            <p style="margin:0; color:rgba(255,255,255,.72)">${t.excerpt}</p>
+            <div class="hr"></div>
+            <div class="badge">🗓️ ${t.next} • ⏱️ ${t.duration}</div>
+            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap">
+              <a class="btn primary" href="${waLink(`Quero reservar: ${t.name}`)}" target="_blank" rel="noopener">💬 Reservar no WhatsApp</a>
+              <button class="btn ghost" id="addTrip" type="button">🛒 Adicionar ao carrinho</button>
+            </div>
+          </div>
+        </div>
+
+        ${iframe360}
+
+        <div class="panel" style="margin-top:14px">
+          <div class="badge">📌 Informações</div>
+          <ul style="margin:10px 0 0 18px; padding:0">${details}</ul>
+        </div>
+
+        <div class="panel" style="margin-top:14px">
+          <div class="badge">❓ FAQ</div>
+          <div style="margin-top:10px; color:rgba(255,255,255,.78); font-size:13px; line-height:1.6">
+            <b>Como reservo?</b> Clique em “Reservar no WhatsApp” e informe data e quantidade de pessoas.<br/>
+            <b>Tem cancelamento?</b> Sim — regras ficam no WhatsApp e nos Termos do site.<br/>
+            <b>O que levar?</b> Roupa de banho, protetor e água.
+          </div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="panel">
+          <div class="badge">💰 A partir de</div>
+          <div style="font-size:34px; font-weight:1000; letter-spacing:-.8px; margin-top:10px">${CURRENCY(t.price)}</div>
+          <div style="color:rgba(255,255,255,.70); font-size:13px; line-height:1.5; margin-top:8px">
+            Valor base por pessoa (ajustável). Você pode mudar preços e incluir opções depois.
+          </div>
+          <div class="hr"></div>
+          <a class="btn primary" href="carrinho.html">🛒 Ir ao carrinho</a>
+          <div style="margin-top:10px">
+            <a class="btn ghost" href="${waLink(`Quero um roteiro personalizado (VemPassearJampa).`)}" target="_blank" rel="noopener">✨ Montar roteiro</a>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px">
+          <div class="badge">🤝 Parceiros</div>
+          <div style="margin-top:10px; color:rgba(255,255,255,.72); font-size:13px; line-height:1.6">
+            Trabalhamos com parceiros locais para oferecer rotas seguras, pontuais e bem avaliadas.
+          </div>
+          <div style="margin-top:12px">
+            <a class="btn ghost" href="parceiros.html">Ver parceiros</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  `;
+
+  document.getElementById("addTrip")?.addEventListener("click", ()=>{
+    addToCart(t.id, 1);
+    alert("Adicionado ao carrinho!");
+  });
+}
+
+function renderPartners(){
+  const root = document.getElementById("partnersGrid");
+  if(!root) return;
+
+  root.innerHTML = DB.partners.map(p=>`
+    <div class="card">
+      <div class="body">
+        <div class="badge">🤝 ${p.type}</div>
+        <h3 style="margin-top:10px">${p.name}</h3>
+        <p>${p.note}</p>
+        <div class="meta">
+          <div class="price">
+            <small>Região</small>
+            <strong style="font-size:14px">${p.region}</strong>
+          </div>
+          <div class="controls">
+            <a class="btn ghost" href="${p.insta}" target="_blank" rel="noopener">📷</a>
+            <a class="btn primary" href="${waLink(`Quero passeio com parceiro: ${p.name}`)}" target="_blank" rel="noopener">Falar</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderCart(){
+  const table = document.getElementById("cartTable");
+  const sumEl = document.getElementById("cartSummary");
+  if(!table || !sumEl) return;
+
+  const items = getCart();
+  if(items.length === 0){
+    table.innerHTML = `<div class="panel">Seu carrinho está vazio. <a href="passeios.html">Ver passeios</a></div>`;
+    sumEl.innerHTML = "";
+    return;
+  }
+
+  const rows = items.map(i=>{
+    const t = tripById(i.id);
+    if(!t) return "";
+    const subtotal = t.price * i.qty;
+    return `
+      <tr>
+        <td>
+          <b style="color:rgba(255,255,255,.92)">${t.name}</b><br/>
+          <span style="color:rgba(255,255,255,.62); font-size:12px">${t.duration} • ${t.next}</span>
+        </td>
+        <td>${CURRENCY(t.price)}</td>
+        <td>
+          <input class="qty" type="number" min="1" max="99" value="${i.qty}" data-qty="${t.id}"/>
+        </td>
+        <td>${CURRENCY(subtotal)}</td>
+        <td>
+          <button class="btn ghost" type="button" data-remove="${t.id}">Remover</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  table.innerHTML = `
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Passeio</th><th>Preço</th><th>Qtd.</th><th>Subtotal</th><th></th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+
+  const total = items.reduce((acc, i)=>{
+    const t = tripById(i.id);
+    return acc + (t ? t.price * i.qty : 0);
+  }, 0);
+
+  sumEl.innerHTML = `
+    <div class="panel">
+      <div class="badge">Resumo</div>
+      <div style="font-size:30px; font-weight:1000; letter-spacing:-.7px; margin-top:10px">${CURRENCY(total)}</div>
+      <div style="color:rgba(255,255,255,.70); font-size:13px; line-height:1.5; margin-top:8px">
+        Esse carrinho é um “pré-checkout”. O fechamento pode ser via WhatsApp (recomendado) ou você conecta pagamento depois.
+      </div>
+      <div class="hr"></div>
+      <a class="btn primary" href="${waLink(`Quero fechar meu carrinho (VemPassearJampa). Itens: ${items.map(i=>i.id+' x'+i.qty).join(', ')}. Total: ${CURRENCY(total)}.`)}" target="_blank" rel="noopener">
+        💬 Fechar no WhatsApp
+      </a>
+      <div class="smallRow">
+        <a class="btn ghost" href="passeios.html">+ Adicionar mais</a>
+        <button class="btn ghost" type="button" id="clearCart">Limpar</button>
+      </div>
+    </div>
+  `;
+
+  table.querySelectorAll("[data-remove]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      removeFromCart(btn.getAttribute("data-remove"));
+      renderCart();
+    });
+  });
+  table.querySelectorAll("[data-qty]").forEach(inp=>{
+    inp.addEventListener("change", ()=>{
+      updateQty(inp.getAttribute("data-qty"), inp.value);
+      renderCart();
+    });
+  });
+  document.getElementById("clearCart")?.addEventListener("click", ()=>{
+    setCart([]);
+    renderCart();
+  });
+}
+
+/* --- Boot --- */
+document.addEventListener("DOMContentLoaded", ()=>{
+  updateCartBadge();
+  mountActiveMenu();
+  mountClock();
+  renderTripCards("homeTrips");
+  renderTripCards("tripsList");
+  mountFilters();
+  renderTripDetail();
+  renderPartners();
+  renderCart();
+});

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Contato — VemPassearJampa</title>
+  <link rel="stylesheet" href="assets/styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html"><div class="logo"></div><div><strong>VemPassearJampa</strong><small>Passeios em João Pessoa • PB</small></div></a>
+      <nav class="menu">
+        <a class="link" href="index.html">Home</a>
+        <a class="link" href="passeios.html">Passeios</a>
+        <a class="link" href="parceiros.html">Parceiros</a>
+        <a class="link" href="contato.html">Contato</a>
+        <a class="link" href="carrinho.html">Carrinho <span class="badge" data-cart-count style="display:none;margin-left:6px">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="head">
+        <div>
+          <h2>Contato</h2>
+          <p>O caminho mais forte pra turismo é WhatsApp + formulário simples.</p>
+        </div>
+      </div>
+
+      <div class="twoCol">
+        <div class="panel">
+          <div class="badge">💬 WhatsApp</div>
+          <h3 style="margin:12px 0 6px 0">Atendimento rápido</h3>
+          <p style="margin:0; color:rgba(255,255,255,.72); line-height:1.6">
+            Envie data, número de pessoas e o estilo do passeio. Eu te respondo com as melhores opções.
+          </p>
+          <div class="row">
+            <a class="btn primary" href="https://wa.me/5599999999999?text=Ol%C3%A1%21%20Quero%20um%20roteiro%20em%20Jo%C3%A3o%20Pessoa." target="_blank" rel="noopener">Abrir WhatsApp</a>
+            <a class="btn ghost" href="passeios.html">Ver passeios</a>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="badge">📝 Formulário</div>
+          <p style="color:rgba(255,255,255,.72); line-height:1.6; margin-top:10px">
+            (Aqui você pode integrar WPForms/Elementor Form no WordPress. Neste HTML é só um modelo.)
+          </p>
+
+          <form onsubmit="event.preventDefault(); alert('Formulário exemplo. No WordPress use WPForms.');">
+            <div style="display:grid; gap:10px; margin-top:12px">
+              <input class="qty" style="width:100%" placeholder="Seu nome"/>
+              <input class="qty" style="width:100%" placeholder="WhatsApp"/>
+              <input class="qty" style="width:100%" placeholder="Data desejada"/>
+              <textarea class="qty" style="width:100%; height:110px" placeholder="Mensagem"></textarea>
+              <button class="btn primary" type="submit">Enviar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>© <span id="year"></span> VemPassearJampa</div>
+    </footer>
+  </main>
+
+  <script>document.getElementById("year").textContent=new Date().getFullYear()</script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

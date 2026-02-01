@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Parceiros — VemPassearJampa</title>
+  <link rel="stylesheet" href="assets/styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html"><div class="logo"></div><div><strong>VemPassearJampa</strong><small>Passeios em João Pessoa • PB</small></div></a>
+      <nav class="menu">
+        <a class="link" href="index.html">Home</a>
+        <a class="link" href="passeios.html">Passeios</a>
+        <a class="link" href="parceiros.html">Parceiros</a>
+        <a class="link" href="contato.html">Contato</a>
+        <a class="link" href="carrinho.html">Carrinho <span class="badge" data-cart-count style="display:none;margin-left:6px">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="head">
+        <div>
+          <h2>Nossos parceiros</h2>
+          <p>Transparência e confiança. Aqui você pode listar bugueiros, barcos, transfers, guias, etc.</p>
+        </div>
+        <a class="btn primary" href="https://wa.me/5599999999999?text=Quero%20ser%20parceiro%20da%20VemPassearJampa." target="_blank" rel="noopener">🤝 Quero ser parceiro</a>
+      </div>
+
+      <div id="partnersGrid" class="grid"></div>
+    </section>
+
+    <footer class="footer">
+      <div>© <span id="year"></span> VemPassearJampa</div>
+    </footer>
+  </main>
+
+  <script>document.getElementById("year").textContent=new Date().getFullYear()</script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

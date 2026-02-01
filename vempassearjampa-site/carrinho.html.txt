@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Carrinho — VemPassearJampa</title>
+  <link rel="stylesheet" href="assets/styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="index.html"><div class="logo"></div><div><strong>VemPassearJampa</strong><small>Passeios em João Pessoa • PB</small></div></a>
+      <nav class="menu">
+        <a class="link" href="index.html">Home</a>
+        <a class="link" href="passeios.html">Passeios</a>
+        <a class="link" href="parceiros.html">Parceiros</a>
+        <a class="link" href="contato.html">Contato</a>
+        <a class="link" href="carrinho.html">Carrinho <span class="badge" data-cart-count style="display:none;margin-left:6px">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="head">
+        <div>
+          <h2>Seu carrinho</h2>
+          <p>Isso aqui é um pré-checkout. O fechamento pode ser via WhatsApp (melhor pra turismo).</p>
+        </div>
+        <a class="btn ghost" href="passeios.html">+ Adicionar passeios</a>
+      </div>
+
+      <div id="cartTable"></div>
+      <div class="section" id="cartSummary"></div>
+    </section>
+
+    <footer class="footer">
+      <div>© <span id="year"></span> VemPassearJampa</div>
+    </footer>
+  </main>
+
+  <script>document.getElementById("year").textContent=new Date().getFullYear()</script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
